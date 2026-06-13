@@ -13,6 +13,14 @@ let maxSamples = 700;
 let hasLiveData = false;
 let renderQueued = false;
 let statusState = "offline";
+let ecgZoom = 1;
+const ECG_MIN_ZOOM = 0.7;
+const ECG_MAX_ZOOM = 2.5;
+const ECG_ZOOM_STEP = 0.15;
+const ECG_BASE_HORIZONTAL_ZOOM = 0.62;
+const zoomInBtn = document.getElementById("zoomInBtn");
+const zoomOutBtn = document.getElementById("zoomOutBtn");
+const zoomLevelEl = document.getElementById("zoomLevel");
 
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
@@ -96,6 +104,22 @@ function scheduleDraw() {
   });
 }
 
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function updateZoomLabel() {
+  if (zoomLevelEl) {
+    zoomLevelEl.textContent = `${Math.round(ecgZoom * 100)}%`;
+  }
+}
+
+function setZoom(nextZoom) {
+  ecgZoom = clamp(nextZoom, ECG_MIN_ZOOM, ECG_MAX_ZOOM);
+  updateZoomLabel();
+  scheduleDraw();
+}
+
 function drawGrid(width, height) {
   ctx.strokeStyle = "rgba(255,255,255,0.06)";
   ctx.lineWidth = 1;
@@ -134,15 +158,25 @@ function drawECG() {
 
   const minValue = 1300;
   const maxValue = 3000;
+  const visibleCount = Math.max(
+    2,
+    Math.min(
+      samples.length,
+      Math.floor((maxSamples * ECG_BASE_HORIZONTAL_ZOOM) / ecgZoom),
+    ),
+  );
+  const startIndex = samples.length - visibleCount;
 
   ctx.beginPath();
   ctx.strokeStyle = "#33e69b";
   ctx.lineWidth = 2;
 
-  for (let i = 0; i < samples.length; i++) {
-    const x = width - (samples.length - 1 - i) * (width / maxSamples);
+  for (let i = 0; i < visibleCount; i++) {
+    const sampleIndex = startIndex + i;
+    const x = visibleCount === 1 ? width : i * (width / (visibleCount - 1));
 
-    const normalized = (samples[i] - minValue) / (maxValue - minValue);
+    const normalized =
+      (samples[sampleIndex] - minValue) / (maxValue - minValue);
     const y = height - normalized * height;
 
     if (i === 0) {
@@ -275,9 +309,28 @@ function connectMqtt() {
   client.on("message", handleMessage);
 }
 
+zoomInBtn?.addEventListener("click", () => {
+  setZoom(ecgZoom + ECG_ZOOM_STEP);
+});
+
+zoomOutBtn?.addEventListener("click", () => {
+  setZoom(ecgZoom - ECG_ZOOM_STEP);
+});
+
+canvas.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    const direction = event.deltaY < 0 ? 1 : -1;
+    setZoom(ecgZoom + direction * ECG_ZOOM_STEP);
+  },
+  { passive: false },
+);
+
 connectMqtt();
 
 setConnectionStatus("Offline - menunggu koneksi sensor ECG ESP32", "offline");
+updateZoomLabel();
 
 window.addEventListener("resize", () => {
   resizeCanvas();

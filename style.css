@@ -144,6 +144,64 @@ body {
   position: relative;
 }
 
+.chart-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    180deg,
+    rgba(8, 14, 24, 0.98),
+    rgba(8, 14, 24, 0.86)
+  );
+}
+
+.chart-controls__label {
+  color: #91a4bd;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.chart-controls__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-controls__actions button {
+  appearance: none;
+  border: 1px solid rgba(51, 230, 155, 0.28);
+  background: rgba(12, 21, 38, 0.95);
+  color: #eaf2ff;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.chart-controls__actions button:hover {
+  border-color: rgba(51, 230, 155, 0.55);
+  box-shadow: 0 0 0 3px rgba(51, 230, 155, 0.12);
+}
+
+.chart-controls__actions button:active {
+  transform: translateY(1px);
+}
+
+#zoomLevel {
+  min-width: 56px;
+  text-align: center;
+  color: #33e69b;
+  font-weight: 700;
+  font-size: 13px;
+}
+
 canvas {
   width: 100%;
   height: 380px;
@@ -178,5 +236,10 @@ canvas {
 
   .chart-box {
     min-height: 300px;
+  }
+
+  .chart-controls {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
