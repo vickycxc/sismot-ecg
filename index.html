@@ -19,7 +19,9 @@
 
         <div class="status">
           <span class="dot"></span>
-          <span id="mqttStatus">Menghubungkan...</span>
+          <span id="mqttStatus"
+            >Offline - menunggu koneksi sensor ECG ESP32</span
+          >
         </div>
       </div>
 
@@ -34,7 +36,7 @@
 
           <div class="bpm-note">
             Grafik ECG berjalan realtime<br />
-            berdasarkan data simulasi
+            berdasarkan data dari MQTT
           </div>
         </div>
 
@@ -43,9 +45,8 @@
         </div>
 
         <div class="note">
-          Tampilan ini masih berupa contoh/mockup. Data ECG dan BPM masih
-          disimulasikan untuk menggambarkan tampilan sistem saat perangkat IoT
-          sudah terhubung.
+          Tampilan ini membaca data live dari MQTT broker. Jika belum ada data
+          masuk, grafik akan menunggu pesan dari topic esp32/ecg dan esp32/bpm.
         </div>
       </div>
     </div>

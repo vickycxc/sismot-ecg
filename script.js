@@ -12,6 +12,7 @@ let phase = 0;
 let maxSamples = 700;
 let hasLiveData = false;
 let renderQueued = false;
+let statusState = "offline";
 
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
@@ -121,6 +122,14 @@ function drawECG() {
   ctx.clearRect(0, 0, width, height);
   drawGrid(width, height);
 
+  if (!hasLiveData) {
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.font = "14px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Menunggu koneksi sensor ECG ESP32...", width / 2, height / 2);
+    return;
+  }
+
   if (samples.length < 2) return;
 
   const minValue = 1300;
@@ -146,8 +155,10 @@ function drawECG() {
   ctx.stroke();
 }
 
-function setConnectionStatus(text) {
+function setConnectionStatus(text, state = "connecting") {
   mqttStatusEl.textContent = text;
+  statusState = state;
+  document.querySelector(".status")?.setAttribute("data-state", state);
 }
 
 function updateBPM(value) {
@@ -193,6 +204,10 @@ function handleMessage(topic, payload) {
   const data = parsePayload(payload);
   hasLiveData = true;
 
+  if (statusState !== "online") {
+    setConnectionStatus("Online", "online");
+  }
+
   if (topic === MQTT_TOPIC_BPM) {
     if (typeof data === "object" && data !== null) {
       updateBPM(data.bpm ?? data.value ?? data.rate ?? data.heartRate);
@@ -222,7 +237,7 @@ function handleMessage(topic, payload) {
 
 function connectMqtt() {
   if (typeof mqtt === "undefined") {
-    setConnectionStatus("MQTT library tidak dimuat");
+    setConnectionStatus("MQTT library tidak dimuat", "error");
     return;
   }
 
@@ -234,55 +249,35 @@ function connectMqtt() {
   });
 
   client.on("connect", () => {
-    setConnectionStatus("Online");
+    setConnectionStatus(
+      "Offline - menunggu koneksi sensor ECG ESP32",
+      "offline",
+    );
     client.subscribe([MQTT_TOPIC_ECG, MQTT_TOPIC_BPM], (error) => {
       if (error) {
-        setConnectionStatus("Gagal subscribe");
+        setConnectionStatus("Gagal subscribe", "error");
       }
     });
   });
 
   client.on("reconnect", () => {
-    setConnectionStatus("Menyambung ulang...");
+    setConnectionStatus("Menyambung ulang...", "reconnect");
   });
 
   client.on("offline", () => {
-    setConnectionStatus("Offline");
+    setConnectionStatus("Offline", "offline");
   });
 
   client.on("error", () => {
-    setConnectionStatus("Koneksi error");
+    setConnectionStatus("Koneksi error", "error");
   });
 
   client.on("message", handleMessage);
 }
 
-function demoFallback() {
-  phase += 0.01;
-
-  const wave = ecgWave(phase);
-  const baseline = 0.04 * Math.sin(phase * Math.PI * 2 * 0.2);
-  const noise = (Math.random() - 0.5) * 0.025;
-  const signal = wave + baseline + noise;
-  const sample = 2048 + signal * 700;
-
-  samples.push(sample);
-
-  if (samples.length > maxSamples) {
-    samples.shift();
-  }
-
-  bpmEl.textContent = 76;
-  scheduleDraw();
-}
-
 connectMqtt();
 
-setInterval(() => {
-  if (!hasLiveData) {
-    demoFallback();
-  }
-}, 30);
+setConnectionStatus("Offline - menunggu koneksi sensor ECG ESP32", "offline");
 
 window.addEventListener("resize", () => {
   resizeCanvas();
