@@ -1,0 +1,145 @@
+ * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0b1220;
+      color: #eaf2ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 950px;
+      background: #111b2e;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 22px 26px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: #91a4bd;
+      font-size: 14px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #33e69b;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #33e69b;
+      border-radius: 50%;
+      box-shadow: 0 0 14px #33e69b;
+    }
+
+    .content {
+      padding: 24px 26px 28px;
+    }
+
+    .bpm-card {
+      background: #0c1526;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bpm-label {
+      color: #91a4bd;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .bpm-value {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .unit {
+      color: #91a4bd;
+      font-size: 16px;
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .bpm-note {
+      color: #91a4bd;
+      font-size: 13px;
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    .chart-box {
+      background: #050b14;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 380px;
+      display: block;
+    }
+
+    .note {
+      margin-top: 14px;
+      color: #91a4bd;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 700px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .bpm-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .bpm-note {
+        text-align: left;
+      }
+
+      canvas {
+        height: 300px;
+      }
+    }

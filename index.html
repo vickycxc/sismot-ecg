@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Demo Monitoring ECG</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <div class="header">
+        <div>
+          <h1>Monitoring ECG Realtime</h1>
+          <p>Contoh tampilan web monitoring detak jantung berbasis IoT</p>
+        </div>
+
+        <div class="status">
+          <span class="dot"></span>
+          <span id="mqttStatus">Menghubungkan...</span>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="bpm-card">
+          <div>
+            <div class="bpm-label">Heart Rate</div>
+            <div class="bpm-value">
+              <span id="bpm">78</span><span class="unit">BPM</span>
+            </div>
+          </div>
+
+          <div class="bpm-note">
+            Grafik ECG berjalan realtime<br />
+            berdasarkan data simulasi
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="ecgCanvas"></canvas>
+        </div>
+
+        <div class="note">
+          Tampilan ini masih berupa contoh/mockup. Data ECG dan BPM masih
+          disimulasikan untuk menggambarkan tampilan sistem saat perangkat IoT
+          sudah terhubung.
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="script.js"></script>
+</html>
